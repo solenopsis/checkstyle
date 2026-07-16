@@ -111,6 +111,9 @@ tokens {
     BLOCK_COMMENT_END;COMMENT_CONTENT;
     LITERAL_with="with";LITERAL_without="without";LITERAL_sharing="sharing";
     LITERAL_global="global";LITERAL_webservice="webservice";
+
+    //Apex collection initializer support (List, Set, Map explicit constructors)
+    DARROW;
 }
 
 {
@@ -1287,6 +1290,7 @@ expressionList
 assignmentExpression
     :    conditionalExpression
         (    (    ASSIGN^
+            |   DARROW^
             |   PLUS_ASSIGN^
             |   MINUS_ASSIGN^
             |   STAR_ASSIGN^
@@ -1571,6 +1575,12 @@ newExpression
             //   b) [ expr ] and an init are not used together
 
         |    newArrayDeclarator (arrayInitializer)?
+
+            // Apex collection initializer without parentheses:
+            //   new List<String> {'foo'}
+            //   new Set<String> {'foo'}
+            //   new Map<String, String> {'foo' => 'bar'}
+        |    arrayInitializer
         )
     ;
 
@@ -1685,6 +1695,7 @@ COMMA            :    ','        ;
 //DOT            :    '.'        ;
 ASSIGN            :    '='        ;
 EQUAL            :    "=="    ;
+DARROW            :    "=>"    ;
 LNOT            :    '!'        ;
 BNOT            :    '~'        ;
 NOT_EQUAL        :    "!="    ;
